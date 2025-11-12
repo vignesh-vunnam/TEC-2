@@ -1,150 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🌤️ Weather Dashboard</title>
-
-  <style>
-    /* ======= CSS Styling ======= */
-    body {
-      font-family: 'Poppins', sans-serif;
-      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
-      min-height: 100vh;
-      margin: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .container {
-      background-color: white;
-      padding: 2rem 3rem;
-      border-radius: 15px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-      text-align: center;
-      width: 350px;
-    }
-
-    h1 {
-      color: #333;
-    }
-
-    .search-box {
-      display: flex;
-      justify-content: center;
-      margin-top: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .search-box input {
-      padding: 10px;
-      font-size: 1rem;
-      border: 2px solid #ddd;
-      border-radius: 8px 0 0 8px;
-      width: 70%;
-      outline: none;
-    }
-
-    .search-box button {
-      padding: 10px 15px;
-      font-size: 1rem;
-      background-color: #4facfe;
-      color: white;
-      border: none;
-      border-radius: 0 8px 8px 0;
-      cursor: pointer;
-      transition: background-color 0.3s;
-    }
-
-    .search-box button:hover {
-      background-color: #00c6ff;
-    }
-
-    .weather-info {
-      margin-top: 1rem;
-    }
-
-    .weather-info img {
-      width: 80px;
-      margin: 10px 0;
-    }
-
-    .weather-info h2 {
-      color: #333;
-    }
-
-    .weather-info p {
-      font-size: 1rem;
-      color: #555;
-    }
-
-    .message {
-      color: #777;
-      font-style: italic;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <div class="container">
-    <h1>🌤️ Weather Dashboard</h1>
-    <div class="search-box">
-      <input type="text" id="cityInput" placeholder="Enter city name..." />
-      <button id="searchBtn">Search</button>
+    <div class="container">
+        <header>
+            <h1>🌤️ Weather Dashboard</h1>
+            <p class="subtitle">Get real-time weather information for any city</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="cityInput" placeholder="Enter city name..." autocomplete="off">
+            <button id="searchBtn">Search</button>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+        <div id="loadingSpinner" class="loading-spinner"></div>
+
+        <div id="weatherCard" class="weather-card hidden">
+            <div class="location-info">
+                <h2 id="cityName"></h2>
+                <p id="countryName"></p>
+            </div>
+
+            <div class="weather-main">
+                <div class="temperature-section">
+                    <div class="temperature">
+                        <span id="temp" class="temp-value"></span>
+                        <span class="temp-unit">°C</span>
+                    </div>
+                    <div class="weather-icon">
+                        <img id="weatherIcon" src="" alt="Weather Icon">
+                    </div>
+                </div>
+                <div class="weather-description">
+                    <p id="description"></p>
+                </div>
+            </div>
+
+            <div class="weather-details">
+                <div class="detail-item">
+                    <div class="detail-icon">💧</div>
+                    <div class="detail-info">
+                        <p class="detail-label">Humidity</p>
+                        <p id="humidity" class="detail-value"></p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">💨</div>
+                    <div class="detail-info">
+                        <p class="detail-label">Wind Speed</p>
+                        <p id="windSpeed" class="detail-value"></p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">🌡️</div>
+                    <div class="detail-info">
+                        <p class="detail-label">Feels Like</p>
+                        <p id="feelsLike" class="detail-value"></p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon">🔽</div>
+                    <div class="detail-info">
+                        <p class="detail-label">Pressure</p>
+                        <p id="pressure" class="detail-value"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="additional-info">
+                <div class="info-row">
+                    <span class="info-label">Min Temperature:</span>
+                    <span id="tempMin" class="info-value"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Max Temperature:</span>
+                    <span id="tempMax" class="info-value"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Visibility:</span>
+                    <span id="visibility" class="info-value"></span>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Weather data provided by Open-Meteo & OpenWeatherMap</p>
+        </footer>
     </div>
-    
-    <div class="weather-info" id="weatherInfo">
-      <p class="message">Enter a city to see the weather 🌍</p>
-    </div>
-  </div>
 
-  <script>
-    // ======= JavaScript Logic =======
-
-    // Replace this with your OpenWeatherMap API key
-    const apiKey = "YOUR_API_KEY";
-
-    document.getElementById("searchBtn").addEventListener("click", getWeather);
-
-    async function getWeather() {
-      const city = document.getElementById("cityInput").value.trim();
-      const weatherInfo = document.getElementById("weatherInfo");
-
-      if (!city) {
-        weatherInfo.innerHTML = "<p class='message'>⚠️ Please enter a city name.</p>";
-        return;
-      }
-
-      const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
-
-      try {
-        const response = await fetch(apiUrl);
-        if (!response.ok) {
-          throw new Error("City not found");
-        }
-
-        const data = await response.json();
-        displayWeather(data);
-      } catch (error) {
-        weatherInfo.innerHTML = `<p class="message">❌ ${error.message}</p>`;
-      }
-    }
-
-    function displayWeather(data) {
-      const weatherInfo = document.getElementById("weatherInfo");
-      const { name, main, weather, wind } = data;
-      const iconUrl = `https://openweathermap.org/img/wn/${weather[0].icon}@2x.png`;
-
-      weatherInfo.innerHTML = `
-        <h2>${name}</h2>
-        <img src="${iconUrl}" alt="${weather[0].description}" />
-        <p><strong>${weather[0].main}</strong> - ${weather[0].description}</p>
-        <p>🌡️ Temperature: ${main.temp} °C</p>
-        <p>💧 Humidity: ${main.humidity}%</p>
-        <p>🌬️ Wind Speed: ${wind.speed} m/s</p>
-      `;
-    }
-  </script>
+    <script src="script.js"></script>
 </body>
 </html>
